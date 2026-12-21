@@ -108,6 +108,11 @@ button:disabled {
   margin: 0.5rem 0;
 }
 
+.success {
+  color: #2b8a3e;
+  margin: 0.5rem 0;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--border);

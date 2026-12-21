@@ -39,6 +39,22 @@ describe('noteRepository', () => {
     expect(query.secondCall.args[1]).to.deep.equal([9, 5]);
   });
 
+  it('bulkCreate inserts all rows in one statement', async () => {
+    query.resolves([{ affectedRows: 2 }]);
+    const n = await noteRepository.bulkCreate(5, [
+      { title: 'a', content: '1' },
+      { title: 'b', content: '2' },
+    ]);
+    expect(n).to.equal(2);
+    expect(query.calledOnce).to.equal(true);
+    expect(query.firstCall.args[1]).to.deep.equal([
+      [
+        [5, 'a', '1'],
+        [5, 'b', '2'],
+      ],
+    ]);
+  });
+
   it('count returns a number', async () => {
     query.resolves([[{ total: '4' }]]);
     expect(await noteRepository.count(5)).to.equal(4);

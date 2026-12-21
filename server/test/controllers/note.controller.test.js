@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
-import { noteController } from '../../src/controllers/note.controller.js';
+import { noteController, MAX_IMPORT } from '../../src/controllers/note.controller.js';
 import { noteService } from '../../src/services/note.service.js';
 import { mockRes } from '../helpers.js';
 
@@ -46,5 +46,28 @@ describe('noteController', () => {
     await noteController.remove(req({ params: { id: '4' } }), res);
     expect(remove.calledWith(1, 4)).to.equal(true);
     expect(res.status.calledWith(204)).to.equal(true);
+  });
+
+  it('exportAll sends a JSON attachment', async () => {
+    sinon.stub(noteService, 'exportAll').resolves([{ title: 'T' }]);
+    const res = mockRes();
+    await noteController.exportAll(req(), res);
+    expect(res.attachment.calledWith('notes-export.json')).to.equal(true);
+    expect(res.json.firstCall.args[0].notes).to.deep.equal([{ title: 'T' }]);
+  });
+
+  it('importMany accepts array or {notes} and validates each note', async () => {
+    const imp = sinon.stub(noteService, 'importMany').resolves(1);
+    const res = mockRes();
+    await noteController.importMany(req({ body: { notes: [{ title: 'a', content: 'b' }] } }), res);
+    expect(imp.calledWith(1, [{ title: 'a', content: 'b' }])).to.equal(true);
+
+    let err = await noteController.importMany(req({ body: 'nope' }), mockRes()).catch((e) => e);
+    expect(err.status).to.equal(400);
+    err = await noteController.importMany(req({ body: [{ title: 'ok' }, { title: '' }] }), mockRes()).catch((e) => e);
+    expect(err.message).to.equal('Note #2: Title is required');
+    const tooMany = Array.from({ length: MAX_IMPORT + 1 }, () => ({ title: 'x' }));
+    err = await noteController.importMany(req({ body: tooMany }), mockRes()).catch((e) => e);
+    expect(err.status).to.equal(400);
   });
 });

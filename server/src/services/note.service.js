@@ -49,4 +49,22 @@ export const noteService = {
     if (!(await noteRepository.remove(userId, id))) throw notFound('Note not found');
     logger.info({ userId, noteId: id }, 'note.delete');
   },
+
+  async exportAll(userId) {
+    const notes = await noteRepository.list(userId);
+    logger.info({ userId, count: notes.length }, 'note.export');
+    return notes.map(({ title, content, created_at, updated_at }) => ({
+      title,
+      content,
+      createdAt: created_at,
+      updatedAt: updated_at,
+    }));
+  },
+
+  async importMany(userId, notes) {
+    const clean = notes.map(({ title, content }) => ({ title, content: sanitize(content) }));
+    const imported = clean.length ? await noteRepository.bulkCreate(userId, clean) : 0;
+    logger.info({ userId, count: imported }, 'note.import');
+    return imported;
+  },
 };

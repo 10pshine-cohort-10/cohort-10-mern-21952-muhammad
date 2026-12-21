@@ -41,6 +41,13 @@ export const noteRepository = {
     return result.affectedRows > 0;
   },
 
+  // Single multi-row INSERT: atomic in InnoDB, so a failed import inserts nothing.
+  async bulkCreate(userId, notes) {
+    const values = notes.map((n) => [userId, n.title, n.content]);
+    const [result] = await pool.query('INSERT INTO notes (user_id, title, content) VALUES ?', [values]);
+    return result.affectedRows;
+  },
+
   async count(userId) {
     const [rows] = await pool.query('SELECT COUNT(*) AS total FROM notes WHERE user_id = ?', [userId]);
     return Number(rows[0].total);

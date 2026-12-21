@@ -50,6 +50,19 @@ describe('API', () => {
     await request(app).get('/api/notes/77').set('Cookie', cookie).expect(404);
   });
 
+  it('export returns attachment, import inserts', async () => {
+    sinon.stub(noteRepository, 'list').resolves([]);
+    sinon.stub(noteRepository, 'bulkCreate').resolves(2);
+    const exp = await request(app).get('/api/notes/export').set('Cookie', cookie).expect(200);
+    expect(exp.headers['content-disposition']).to.include('notes-export.json');
+    const imp = await request(app)
+      .post('/api/notes/import')
+      .set('Cookie', cookie)
+      .send([{ title: 'a' }, { title: 'b' }])
+      .expect(201);
+    expect(imp.body).to.deep.equal({ imported: 2 });
+  });
+
   it('malformed JSON gives 400, unknown route 404, DB failure 500 with safe message', async () => {
     await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send('{bad').expect(400);
     await request(app).get('/api/nope').expect(404);

@@ -54,4 +54,20 @@ describe('noteService', () => {
     remove.resolves(true);
     expect(await noteService.remove(1, 9)).to.be.undefined;
   });
+
+  it('exportAll strips ids', async () => {
+    sinon.stub(noteRepository, 'list').resolves([row]);
+    expect(await noteService.exportAll(1)).to.deep.equal([
+      { title: 'T', content: '<p>c</p>', createdAt: 'c', updatedAt: 'u' },
+    ]);
+  });
+
+  it('importMany sanitizes and bulk inserts, skips DB for empty list', async () => {
+    const bulk = sinon.stub(noteRepository, 'bulkCreate').resolves(1);
+    expect(await noteService.importMany(1, [{ title: 'a', content: '<b onclick="x()">b</b>' }])).to.equal(1);
+    expect(bulk.firstCall.args[1]).to.deep.equal([{ title: 'a', content: 'b' }]);
+
+    expect(await noteService.importMany(1, [])).to.equal(0);
+    expect(bulk.calledOnce).to.equal(true);
+  });
 });
