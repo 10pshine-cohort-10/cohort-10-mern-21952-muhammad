@@ -8,12 +8,20 @@ describe('noteRepository', () => {
   beforeEach(() => (query = sinon.stub(pool, 'query')));
   afterEach(() => sinon.restore());
 
-  it('list scopes by user', async () => {
+  it('list scopes by user without search', async () => {
     query.resolves([[{ id: 1 }]]);
     expect(await noteRepository.list(5)).to.deep.equal([{ id: 1 }]);
     const [sql, params] = query.firstCall.args;
-    expect(sql).to.include('WHERE user_id = ?');
+    expect(sql).to.include('WHERE user_id = ?').and.not.include('LIKE');
     expect(params).to.deep.equal([5]);
+  });
+
+  it('list with search escapes LIKE wildcards', async () => {
+    query.resolves([[]]);
+    await noteRepository.list(5, '50%_off');
+    const [sql, params] = query.firstCall.args;
+    expect(sql).to.include('LIKE');
+    expect(params).to.deep.equal([5, String.raw`%50\%\_off%`, String.raw`%50\%\_off%`]);
   });
 
   it('findById scopes by user and returns null when missing', async () => {

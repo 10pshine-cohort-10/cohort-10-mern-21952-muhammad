@@ -20,7 +20,7 @@ describe('noteService', () => {
 
   it('list maps rows to DTOs', async () => {
     sinon.stub(noteRepository, 'list').resolves([row]);
-    expect(await noteService.list(1)).to.deep.equal([dto]);
+    expect(await noteService.list(1, 'q')).to.deep.equal([dto]);
   });
 
   it('get throws 404 when note missing', async () => {

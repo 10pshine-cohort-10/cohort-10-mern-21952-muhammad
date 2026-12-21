@@ -20,7 +20,8 @@ function readNote(body = {}) {
 
 export const noteController = {
   async list(req, res) {
-    res.json({ notes: await noteService.list(req.user.id) });
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    res.json({ notes: await noteService.list(req.user.id, q) });
   },
 
   async get(req, res) {

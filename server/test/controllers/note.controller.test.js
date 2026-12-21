@@ -9,11 +9,11 @@ const req = (extra) => ({ user: { id: 1 }, params: {}, query: {}, body: {}, ...e
 describe('noteController', () => {
   afterEach(() => sinon.restore());
 
-  it('list returns the user notes', async () => {
+  it('list passes trimmed search term', async () => {
     const list = sinon.stub(noteService, 'list').resolves([]);
     const res = mockRes();
-    await noteController.list(req(), res);
-    expect(list.calledWith(1)).to.equal(true);
+    await noteController.list(req({ query: { q: '  hello ' } }), res);
+    expect(list.calledWith(1, 'hello')).to.equal(true);
     expect(res.json.calledWith({ notes: [] })).to.equal(true);
   });
 

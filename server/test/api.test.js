@@ -39,9 +39,9 @@ describe('API', () => {
     const find = sinon.stub(noteRepository, 'findById').resolves(row);
     sinon.stub(noteRepository, 'remove').resolves(true);
 
-    const listed = await request(app).get('/api/notes').set('Cookie', cookie).expect(200);
+    const listed = await request(app).get('/api/notes?q=T').set('Cookie', cookie).expect(200);
     expect(listed.body.notes).to.have.length(1);
-    expect(list.firstCall.args).to.deep.equal(['1']);
+    expect(list.firstCall.args).to.deep.equal(['1', 'T']);
 
     await request(app).post('/api/notes').set('Cookie', cookie).send({ title: 'T', content: '<p>x</p>' }).expect(201);
     await request(app).delete('/api/notes/5').set('Cookie', cookie).expect(204);

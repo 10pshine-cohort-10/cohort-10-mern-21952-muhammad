@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { toPlainText } from '../components/NoteCard.jsx';
 import { mockApi, renderApp, user } from './testUtils.jsx';
 
@@ -17,6 +18,14 @@ describe('Dashboard', () => {
     expect(screen.getByText('Milk and eggs')).toBeInTheDocument();
     expect(screen.getByText('Empty note')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Groceries/ })).toHaveAttribute('href', '/notes/1');
+  });
+
+  it('searches notes via the API', async () => {
+    mockApi({ 'GET /auth/me': { user }, 'GET /notes': { notes }, 'GET /notes?q=milk%20run': { notes: [] } });
+    renderApp('/');
+    await screen.findByText('Groceries');
+    await userEvent.type(screen.getByLabelText('Search notes'), 'milk run');
+    expect(await screen.findByText('No notes match your search.')).toBeInTheDocument();
   });
 
   it('toPlainText strips markup without running scripts', () => {

@@ -1,10 +1,19 @@
 import pool from '../db.js';
 
 const COLUMNS = 'id, title, content, created_at, updated_at';
+const escapeLike = (s) => s.replace(/[\\%_]/g, String.raw`\$&`);
 
 // Every query is scoped by user_id so a user can never touch another user's notes.
 export const noteRepository = {
-  async list(userId) {
+  async list(userId, search) {
+    if (search) {
+      const like = `%${escapeLike(search)}%`;
+      const [rows] = await pool.query(
+        `SELECT ${COLUMNS} FROM notes WHERE user_id = ? AND (title LIKE ? OR content LIKE ?) ORDER BY updated_at DESC, id DESC`,
+        [userId, like, like],
+      );
+      return rows;
+    }
     const [rows] = await pool.query(
       `SELECT ${COLUMNS} FROM notes WHERE user_id = ? ORDER BY updated_at DESC, id DESC`,
       [userId],

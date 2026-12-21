@@ -22,8 +22,8 @@ const toDto = (row) => ({
 });
 
 export const noteService = {
-  async list(userId) {
-    return (await noteRepository.list(userId)).map(toDto);
+  async list(userId, search) {
+    return (await noteRepository.list(userId, search)).map(toDto);
   },
 
   async get(userId, id) {

@@ -5,25 +5,38 @@ import NoteCard from '../components/NoteCard.jsx';
 
 export default function Dashboard() {
   const [notes, setNotes] = useState(null);
+  const [search, setSearch] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api('/notes')
-      .then((data) => setNotes(data.notes))
-      .catch((err) => setError(err.message));
-  }, []);
+    const timer = setTimeout(() => {
+      const qs = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : '';
+      api(`/notes${qs}`)
+        .then((data) => setNotes(data.notes))
+        .catch((err) => setError(err.message));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   return (
     <>
       <div className="toolbar">
-        <h1>My notes</h1>
+        <input
+          type="search"
+          placeholder="Search notes…"
+          aria-label="Search notes"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
         <Link className="button" to="/notes/new">
           + New note
         </Link>
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       {notes === null && !error && <p className="muted">Loading notes…</p>}
-      {notes?.length === 0 && <p className="muted center">No notes yet. Create your first one!</p>}
+      {notes?.length === 0 && (
+        <p className="muted center">{search ? 'No notes match your search.' : 'No notes yet. Create your first one!'}</p>
+      )}
       <section className="grid">
         {notes?.map((note) => (
           <NoteCard key={note.id} note={note} />

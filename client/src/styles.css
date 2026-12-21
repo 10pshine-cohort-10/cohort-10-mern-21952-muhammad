@@ -177,14 +177,12 @@ button:disabled {
 /* Dashboard */
 .toolbar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
   gap: 0.5rem;
   margin-bottom: 1rem;
 }
 
-.toolbar h1 {
-  margin: 0;
+.toolbar input[type='search'] {
+  flex: 1;
 }
 
 .grid {
@@ -288,6 +286,14 @@ button:disabled {
 }
 
 @media (max-width: 640px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .toolbar input[type='search'] {
+    flex-basis: 100%;
+  }
+
   .container {
     padding: 1rem;
   }
