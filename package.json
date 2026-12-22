@@ -1,0 +1,20 @@
+{
+  "name": "notes-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "npm test --prefix server && npm test --prefix client",
+    "sonar": "npm run lint:report && sonar-scanner-npm",
+    "lint:report": "eslint . -f json -o eslint-report.json"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "globals": "^17.15.0",
+    "sonarqube-scanner": "^5.1.0"
+  }
+}
