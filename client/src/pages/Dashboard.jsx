@@ -3,6 +3,16 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import NoteCard from '../components/NoteCard.jsx';
 
+// Must not exceed the server's MAX_IMPORT (server/src/controllers/note.controller.js).
+export const IMPORT_BATCH = 500;
+
+function readImportFile(text) {
+  const parsed = JSON.parse(text);
+  const notes = Array.isArray(parsed) ? parsed : parsed?.notes;
+  if (!Array.isArray(notes)) throw new Error('Expected a JSON array of notes or { "notes": [...] }');
+  return notes;
+}
+
 export default function Dashboard() {
   const [notes, setNotes] = useState(null);
   const [message, setMessage] = useState('');
@@ -21,13 +31,23 @@ export default function Dashboard() {
     if (!file) return;
     setMessage('');
     setError('');
+    let imported = 0;
+    let range = '';
     try {
-      const data = await api('/notes/import', { method: 'POST', body: JSON.parse(await file.text()) });
-      setMessage(`Imported ${data.imported} note(s)`);
-      setReload((n) => n + 1);
+      const all = readImportFile(await file.text());
+      // Sequential batches so large exports re-import; the server validates every batch.
+      for (let i = 0; i < all.length; i += IMPORT_BATCH) {
+        const batch = all.slice(i, i + IMPORT_BATCH);
+        range = `notes ${i + 1}-${i + batch.length}`;
+        imported += (await api('/notes/import', { method: 'POST', body: batch })).imported;
+      }
+      setMessage(`Imported ${imported} note(s)`);
     } catch (err) {
-      setError(err instanceof SyntaxError ? 'File is not valid JSON' : err.message);
+      if (err instanceof SyntaxError) setError('File is not valid JSON');
+      else if (range) setError(`Import failed at ${range}: ${err.message}. ${imported} note(s) were imported before the error.`);
+      else setError(err.message);
     }
+    if (imported) setReload((n) => n + 1);
   }
 
   return (
